@@ -169,7 +169,7 @@ h2{font-size:clamp(28px,7vw,40px);margin:0;line-height:1.05}
 <script>
 {
 const $=s=>document.querySelector(s),TAU=Math.PI*2;
-const DEV=location.protocol==='file:';
+const DEV=location.protocol==='file:'||location.hostname==='127.0.0.1';
 const toast=(t,ms=1900)=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms)};
 const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id))};
 
@@ -531,11 +531,11 @@ const CREW=()=>`<g class="bop">${PERSON(100,236,.95,{skin:'#c98c62',hair:'#2b1b1
 const SCENES={
   codered:inch=>({svg:STAGE_BG('#2c3e66','#6b4e3a')+`<rect x="460" y="30" width="180" height="56" rx="8" fill="#d62828"/><text x="550" y="66" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">CODE RED</text>${FROST(330,252,.95,{arms:'x'})}<rect id="alarm" width="680" height="380" fill="#d62828" opacity="0"/>`,
     bpm:100,root:45,prog:[0,5,3,4],
-    verse:[['Code red! Code red! This is NOT a drill!',s=>pulse(s,true)],['The snow came down and the buses stood still',s=>pulse(s,false)],[`I crossed my arms and I measured the ground`],[`${inch.toFixed(1)} inches? I’m shutting it down!`]],
+    verse:[['Code red! Code red! This is NOT a drill!',s=>pulse(s,true)],['The snow came down and the buses stood still',s=>pulse(s,false)],[`I crossed my arms and I measured the ground`],[`Way too many inches? I’m shutting it down!`]],
     chorus:['Snow day! Snow day! Stay in your bed!','The roads are still ice, that’s what I said!']}),
   forecast:inch=>({svg:STAGE_BG('#1b2233','#2a2f45')+radarSVG()+`<rect x="30" y="256" width="250" height="26" fill="#d62828"/><text x="155" y="274" text-anchor="middle" font-size="13" fill="#fff">Snow total: ${inch.toFixed(1)} in</text><rect x="510" y="30" width="150" height="90" rx="8" fill="#185fa5" stroke="#444441" stroke-width="5"/><text x="585" y="64" text-anchor="middle" font-size="14" fill="#fff">Forecast</text><text x="585" y="96" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${Math.round(inch)} in</text>${FROST(440,262,.9)}`,
     bpm:92,root:41,prog:[0,3,5,4],
-    verse:[['Doppler on the screen and it’s lookin’ real white'],[`${Math.round(inch)} inches came down overnight`],['I’m the super with the weather, got the forecast locked'],['Zero percent school, so the doors stay locked!']],
+    verse:[['Doppler on the screen and it’s lookin’ real white'],[`Snow stacked up like a mountain overnight`],['I’m the super with the weather, got the forecast locked'],['Zero percent school, so the doors stay locked!']],
     chorus:['Snow day! (snow day!) Look at that radar!','Grab your sled, kids, you won’t get far!']}),
   cabinet:inch=>({svg:STAGE_BG('#c9d0d9','#6b4e3a')+`<path d="M0 230L680 200L680 380L0 380z" fill="#6b4e3a"/>
     ${[[80,'#a06a45','#2b1b14','#d4537e',1],[190,'#f5d1b5','#c79a4b','#185fa5',2],[560,'#5a3420','#888780','#3b6d11',0]].map(([x,sk,h,sh,st],i)=>`<g class="${i%2?'bop2':'bop'}">${PERSON(x,214,.9,{skin:sk,hair:h,shirt:sh,style:st})}</g>`).join('')}
@@ -558,7 +558,7 @@ const SMALLV={
 /* tiny synth band */
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 let song=null;
-function stopSong(){hush();if(song){song.stop=true;song=null}}
+function stopSong(){hush();voxStop();if(song){song.stop=true;song=null}}
 function playSong({bpm,root,prog,minor},bars,chorusFrom,onBeat){ensureAudio();if(!ac)return null;if(song){song.stop=true;song=null}
   const st={stop:false},spb=60/bpm,start=ac.currentTime+.08,scale=minor?[0,3,7,10]:[0,4,7,12];song=st;
   const out=ac.createGain();out.gain.value=vOn()?.5:.9;out.connect(ac.destination);
@@ -575,7 +575,7 @@ function playSong({bpm,root,prog,minor},bars,chorusFrom,onBeat){ensureAudio();if
       if(s%4===0)setTimeout(()=>{if(!st.stop)onBeat&&onBeat(bar,s/4,chorus)},Math.max(0,(t-ac.currentTime)*1000));
       step++}
     if(step<total)setTimeout(tick,40)};
-  tick();st.len=total*spb/4;return st}
+  tick();st.len=total*spb/4;st.start=start;return st}
 
 /* Dr. Frost's voice: the browser's built-in speech, rapping each line on the beat and sing-songing the chorus word by word */
 const SYN=window.speechSynthesis||null;let fVoice=null;
@@ -586,7 +586,7 @@ if(SYN){fVoice=pickVoice();SYN.onvoiceschanged=()=>{fVoice=pickVoice()}}
 function hush(){if(SYN)try{SYN.cancel()}catch(e){}}
 function primeVoice(){if(!SYN||primeVoice.done)return;primeVoice.done=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u)}catch(e){}}
 function speakLine(text,secs,mode){try{speakLine2(text,secs,mode)}catch(e){}}
-function speakLine2(text,secs,mode){if(!vOn())return;const clean=text.replace(/\*[^*]*\*/g,'').replace(/[🎵🎶]/gu,'').replace(/\((.*?)\)/g,'$1').replace(/\b[A-Z]{2,}\b/g,w=>w.toLowerCase()).trim();if(!clean)return;if(/\*shades/.test(text))mode='cool';
+function speakLine2(text,secs,mode){if(!vOn()||voxLive)return;const clean=text.replace(/\*[^*]*\*/g,'').replace(/[🎵🎶]/gu,'').replace(/\((.*?)\)/g,'$1').replace(/\b[A-Z]{2,}\b/g,w=>w.toLowerCase()).trim();if(!clean)return;if(/\*shades/.test(text))mode='cool';
   hush();const words=clean.split(/\s+/);
   if(mode==='chorus'){/* sing-song: one word at a time, walking up and down a little melody */
     const mel=[1.25,1.45,1.6,1.45,1.25,1.1,1.3,1.6,1.8,1.5,1.3,1.2];
@@ -594,7 +594,7 @@ function speakLine2(text,secs,mode){if(!vOn())return;const clean=text.replace(/\
   const u=new SpeechSynthesisUtterance(clean);if(fVoice)u.voice=fVoice;
   u.rate=Math.max(.95,Math.min(1.75,words.length/(secs*2.5)));u.pitch=mode==='intro'?1.05:mode==='cool'?.55:.85;if(mode==='cool')u.rate=1;u.volume=1;SYN.speak(u)}
 function micLabel(){$('#vMic').textContent=vOn()?'🎤 Voice on':'🔇 Voice off'}
-$('#vMic').onclick=()=>{S.voice=!vOn();save();micLabel();if(!vOn())hush()};
+$('#vMic').onclick=()=>{S.voice=!vOn();save();micLabel();if(!vOn()){hush();voxSrc.forEach(s=>{try{s.stop()}catch(e){}})}};
 /* karaoke captions: each word pops in on time */
 function sing(text,ms,cls){speakLine(text,ms/1000,cls);const cap=$('#vcap');cap.className='vcap '+(cls||'');cap.innerHTML='';const words=text.split(' ');
   words.forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;cap.appendChild(sp);vT.push(setTimeout(()=>sp.classList.add('on'),i*ms/words.length))})}
@@ -608,20 +608,20 @@ const VSTYLE=`.bop{animation:bop .3s ease-in-out infinite alternate}.bop2{animat
 .stamp{transform-box:fill-box;transform-origin:center;animation:stamp .45s cubic-bezier(.3,1.6,.5,1) both}@keyframes stamp{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
 .confetti rect{animation:cf linear infinite}@keyframes cf{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(420px) rotate(540deg)}}`;
 function confetti(){let s='<g class="confetti">';const cols=['#ffffff','#bfe3ff','#ffd166','#ff8fd8','#7fd3ff'];for(let i=0;i<60;i++)s+=`<rect x="${Math.random()*680|0}" y="${-Math.random()*380|0}" width="${4+Math.random()*5|0}" height="${4+Math.random()*7|0}" fill="${cols[i%5]}" style="animation-duration:${(1.8+Math.random()*2).toFixed(2)}s;animation-delay:${(-Math.random()*2).toFixed(2)}s"/>`;return s+'</g>'}
-function playVideo(t,inch){micLabel();vT.forEach(clearTimeout);vT=[];stopSong();const svg=$('#vsvg');show('vid');ensureAudio();
+function playVideoNow(t,inch,k){micLabel();vT.forEach(clearTimeout);vT=[];stopSong();const svg=$('#vsvg');show('vid');ensureAudio();
   const thump=()=>{const g=svg.querySelector('#stage');if(!g)return;g.classList.add('thump');setTimeout(()=>g.classList.remove('thump'),110)};
   if(t<3){const v=SMALLV[t];svg.innerHTML=`<style>${VSTYLE}</style><g id="stage">${STAGE_BG(v.bg,'#6b4e3a')}${CREW()}${FROST(340,262,.9,{frown:t===0})}</g>${BANNER(v.head,t===0?'#2a3550':t===1?'#2f5f9e':'#b0661c')}`;
-    const spb=60/v.bpm,bar=spb*4*1000;sing('🎵 Dr. Frost has an update... 🎵',bar*.8);
-    playSong(v,3,99,()=>thump());
+    const spb=60/v.bpm,bar=spb*4*1000;sing('🎵 Dr. Frost here with an update. 🎵',bar*.8,'intro');
+    const st0=playSong(v,3,99,()=>thump());voxPlan(st0,'s'+t,bar/1000,2,0,-1,false);
     v.lines.forEach((l,i)=>vT.push(setTimeout(()=>sing(l,bar*.85),bar*(i+1))));
     vT.push(setTimeout(()=>{svg.querySelector('#banner').setAttribute('opacity',1)},bar*2.2));
     vT.push(setTimeout(()=>{stopSong();show('res')},bar*3+1600));return}
-  const keys=Object.keys(SCENES);let order=S.vidOrder&&S.vidOrder.length?S.vidOrder:keys.slice().sort(()=>Math.random()-.5);const k=order.shift();S.vidOrder=order;save();
-  const sc=SCENES[k](inch);const drip=t===4||Math.random()<1/3;
+  const keys=Object.keys(SCENES);let order=S.vidOrder&&S.vidOrder.length?S.vidOrder:keys.slice().sort(()=>Math.random()-.5);  const sc=SCENES[k](inch);const drip=t===4||Math.random()<1/3;
   svg.innerHTML=`<style>${VSTYLE}</style><g id="stage">${sc.svg}</g><g id="party" opacity="0">${confetti()}</g>`+BANNER(t===4?'CLOSED ALL WEEK':'SCHOOLS CLOSED',t===4?'#9b2bd6':'#d62828')+`<g id="stampG"></g>`;
   const spb=60/sc.bpm,bar=spb*4*1000,bars=1+sc.verse.length+sc.chorus.length+(drip?1:0)+1;
-  sing('🎵 This is Dr. Frost with a snow update 🎵',bar*.8,'intro');
-  playSong(sc,bars,1+sc.verse.length,(b,beat,ch)=>{thump();if(ch&&beat===0&&Math.random()<.6)stamp(svg)});
+  sing('🎵 This is Dr. Frost with a snow update! 🎵',bar*.8,'intro');
+  const st=playSong(sc,bars,1+sc.verse.length,(b,beat,ch)=>{thump();if(ch&&beat===0&&Math.random()<.6)stamp(svg)});
+  voxPlan(st,k,bar/1000,sc.verse.length,sc.chorus.length,drip?(t===4?1:0):-1,true);
   sc.verse.forEach(([line,fx],i)=>vT.push(setTimeout(()=>{sing(line,bar*.85);if(fx)fx(svg)},bar*(1+i))));
   const cAt=1+sc.verse.length;
   vT.push(setTimeout(()=>{svg.querySelector('#banner').setAttribute('opacity',1);svg.querySelector('#party').setAttribute('opacity',1);stamp(svg)},bar*cAt));
@@ -632,11 +632,31 @@ function playVideo(t,inch){micLabel();vT.forEach(clearTimeout);vT=[];stopSong();
       requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.opacity=1;ch.style.opacity=1;sh.style.transform='translateY(0)';ch.style.transform='translateY(0)'}));f.querySelector('#fhead').setAttribute('transform','rotate(-7 0 -60)');
       sing(t===4?'*shades drop* Deal with it. See you NEXT WEEK.':'*shades drop* Deal with it. Snow day.',bar*.7,'chorus')},dAt))}
   vT.push(setTimeout(()=>{stopSong();show('res')},bar*bars+1400))}
+/* ---- Dr. Frost's recorded vocals (made ahead of time, in the vox folder): rap lines on each bar, autotuned chorus, hype-man ad-libs ---- */
+const VOXN=[];['codered','forecast','cabinet','remix'].forEach(k=>{VOXN.push(k+'_i');for(let i=0;i<4;i++)VOXN.push(k+'_v'+i);VOXN.push(k+'_c0',k+'_c1')});VOXN.push('codered_d0','codered_d1');
+[0,1,2].forEach(t=>VOXN.push('s'+t+'_i','s'+t+'_v0','s'+t+'_v1'));for(let i=0;i<8;i++)VOXN.push('a'+i);
+const VOXRAW={},VOXBUF={};let voxSrc=[],voxLive=false;
+function voxLoad(){if(voxLoad.p)return voxLoad.p;voxLoad.p=Promise.all(VOXN.map(n=>fetch('vox/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)VOXRAW[n]=b}).catch(()=>{})));return voxLoad.p}
+function voxDecode(names){if(!ac)return Promise.resolve();return Promise.all(names.map(n=>VOXBUF[n]||!VOXRAW[n]?null:new Promise(res=>{try{ac.decodeAudioData(VOXRAW[n].slice(0),b=>{VOXBUF[n]=b;res()},()=>res())}catch(e){res()}})))}
+function voxAt(n,when,gain=1,pan=0){const b=VOXBUF[n];if(!b||!ac)return false;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=gain;let node=s.connect(g);
+  if(ac.createStereoPanner&&pan){const p=ac.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(ac.destination);s.start(when);voxSrc.push(s);return true}
+function voxStop(){voxSrc.forEach(s=>{try{s.stop()}catch(e){}});voxSrc=[];voxLive=false}
+function voxNeeded(k,big){const a=[k+'_i',k+'_v0',k+'_v1'];if(big)a.push(k+'_v2',k+'_v3',k+'_c0',k+'_c1','codered_d0','codered_d1');for(let i=0;i<8;i++)a.push('a'+i);return a}
+function voxPlan(st,k,bar,nv,nc,drip,big){voxLive=false;if(!st||!vOn()||!VOXBUF[k+'_i'])return;voxLive=true;const t0=st.start;
+  voxAt(k+'_i',t0+.05,1);
+  for(let i=0;i<nv;i++){voxAt(k+'_v'+i,t0+bar*(1+i),1);if(big&&Math.random()<.55)voxAt('a'+[0,1,2,6][Math.random()*4|0],t0+bar*(1+i)+bar*.8,.55,Math.random()<.5?-.6:.6)}
+  for(let i=0;i<nc;i++){voxAt(k+'_c'+i,t0+bar*(1+nv+i),1);voxAt('a'+[3,5,7,4][(i+(k==='cabinet'?3:0))%4],t0+bar*(1+nv+i)+bar*.82,.5,i%2?.6:-.6)}
+  if(drip>=0)voxAt('codered_d'+drip,t0+bar*(1+nv+nc)+.35,1)}
+async function playVideo(t,inch){let k=null;show('vid');ensureAudio();
+  if(t>=3){const keys=Object.keys(SCENES);let order=S.vidOrder&&S.vidOrder.length?S.vidOrder:keys.slice().sort(()=>Math.random()-.5);k=order.shift();S.vidOrder=order;save()}
+  if(vOn()){const need=voxNeeded(t>=3?k:'s'+t,t>=3);await Promise.race([voxLoad().then(()=>voxDecode(need)),new Promise(r=>setTimeout(r,2500))])}
+  playVideoNow(t,inch,k)}
+voxLoad();
 function stamp(svg){const words=['SNOW DAY!','NO SCHOOL!','BOOP!','YAY!','ICE ICE!'];const g=svg.querySelector('#stampG');if(!g)return;const x=120+Math.random()*440,y=80+Math.random()*120;
   g.innerHTML=`<g class="stamp"><rect x="${x-80}" y="${y-26}" width="160" height="46" rx="10" fill="#ffd166" stroke="#1d1a24" stroke-width="4"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="24" font-weight="700" fill="#1d1a24" font-family="Fredoka,sans-serif">${words[Math.random()*words.length|0]}</text></g>`}
 $('#vSkip').onclick=()=>{vT.forEach(clearTimeout);vT=[];stopSong();show('res')};
 
-if(DEV){window.__play=(k,t,inch)=>{S.vidOrder=[k];playVideo(t,inch||14)};window.__S=()=>S;window.__sim=w=>{S.winter=w;TREE.forEach(b=>b.nodes.forEach(n=>S.up[n.id]=n.max));let best=0;for(let k=0;k<6;k++){startRun();const{C,R}=M;let t=0;while(run.t<run.len){const c=run.cloud;const ph=t*(.2+k*.08);c.x=C*TS*(.5+.42*Math.sin(ph*1.3+k));c.y=R*TS*(.5+.42*Math.cos(ph*.9));run.t+=.05;step(.05);if(run.burst<=0)burst();t+=.05}best=Math.max(best,run.inch);run.done=true}return[best,run.len]};window.__give=n=>{S.flakes+=n;save()};window.__end=()=>{if(run)run.t=run.len};window.__dump=n=>{for(let i=0;i<M.depth.length;i++)M.depth[i]+=n}}
+if(DEV){window.__vox=()=>[voxLive,voxSrc.length,Object.keys(VOXBUF).length,Object.keys(VOXRAW).length];window.__play=(k,t,inch)=>{S.vidOrder=[k];playVideo(t,inch||14)};window.__S=()=>S;window.__sim=w=>{S.winter=w;TREE.forEach(b=>b.nodes.forEach(n=>S.up[n.id]=n.max));let best=0;for(let k=0;k<6;k++){startRun();const{C,R}=M;let t=0;while(run.t<run.len){const c=run.cloud;const ph=t*(.2+k*.08);c.x=C*TS*(.5+.42*Math.sin(ph*1.3+k));c.y=R*TS*(.5+.42*Math.cos(ph*.9));run.t+=.05;step(.05);if(run.burst<=0)burst();t+=.05}best=Math.max(best,run.inch);run.done=true}return[best,run.len]};window.__give=n=>{S.flakes+=n;save()};window.__end=()=>{if(run)run.t=run.len};window.__dump=n=>{for(let i=0;i<M.depth.length;i++)M.depth[i]+=n}}
 home();
 }
 </script>

@@ -1,0 +1,18 @@
+{
+ "codered":{"bpm":100,"root":45,"prog":[0,5,3,4],"intro":"This is Dr. Frost with a snow update!",
+  "verse":["Code red! Code red! This is NOT a drill!","The snow came down and the buses stood still","I crossed my arms and I measured the ground","Way too many inches? I'm shutting it down!"],
+  "chorus":["Snow day! Snow day! Stay in your bed!","The roads are still ice, that's what I said!"],
+  "drip":["Deal with it. Snow day.","Deal with it. See you next week."]},
+ "forecast":{"bpm":92,"root":41,"prog":[0,3,5,4],"intro":"This is Dr. Frost with a snow update!",
+  "verse":["Doppler on the screen and it's looking real white","Snow stacked up like a mountain overnight","I'm the super with the weather, got the forecast locked","Zero percent school, so the doors stay locked!"],
+  "chorus":["Snow day! Snow day! Look at that radar!","Grab your sled, kids, you won't get far!"]},
+ "cabinet":{"bpm":104,"root":43,"prog":[0,4,5,3],"intro":"This is Dr. Frost with a snow update!",
+  "verse":["Everybody at the table yelling, press it now!","I'm sitting at the end like, which one? How?","Big red case with the glass on top","One little boop and the school bells stop!"],
+  "chorus":["Snow day! Boop boop! Pressed it, yeah!","The whole cabinet cheering in the chair!"]},
+ "remix":{"bpm":108,"root":40,"prog":[0,0,5,4],"intro":"This is Dr. Frost with a snow update!",
+  "verse":["Yo, it's Dr. Frost, superintendent on the mic","Roads look icy and the buses ain't right","Lunch lady on the beat, secretary on the keys","Custodian with the shovel doing solos with ease!"],
+  "chorus":["I got one big button, it's red and it's round","When the snow piles high, I press it down!"]},
+ "s0":{"bpm":84,"root":45,"prog":[0,5],"minor":1,"intro":"Dr. Frost here with an update.","verse":["Little bit of flurries, little bit of fluff","Sorry, kiddos, that's not enough!"]},
+ "s1":{"bpm":88,"root":43,"prog":[0,4],"intro":"Dr. Frost here with an update.","verse":["Two hours late, go back to bed","Set that alarm, sleepyhead!"]},
+ "s2":{"bpm":96,"root":41,"prog":[0,3],"intro":"Dr. Frost here with an update.","verse":["Half a day of learning, then we're out the door","Home by noon, can't take no more!"]}
+}
