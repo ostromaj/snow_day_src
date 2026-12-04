@@ -464,7 +464,12 @@ $('#tPlay').onclick=startRun;$('#tTree').onclick=openTree;
 /* ---------------- sound (soft, synthesized) ---------------- */
 let ac=null;function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function tone(f,d=.15,type='triangle',v=.05,slide=0,delay=0){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
-function whoomp(){if(!ac)return;const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(200,t+.45);const g=ac.createGain();g.gain.value=.35;n.connect(f).connect(g).connect(ac.destination);n.start(t);tone(110,.35,'sine',.12,-50)}
+function whoomp(){if(!ac)return;/* soft wind gust: slow fade in, airy sweep down, no thump */
+  const t=ac.currentTime,L=1.1,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*L,ac.sampleRate),d=b.getChannelData(0);let y=0;
+  for(let i=0;i<d.length;i++){y=y*.97+(Math.random()*2-1)*.03;d[i]=y*6}n.buffer=b;
+  const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(1300,t+.25);f.frequency.exponentialRampToValueAtTime(380,t+L);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.18);g.gain.exponentialRampToValueAtTime(.0001,t+L);
+  n.connect(f).connect(g).connect(ac.destination);n.start(t);n.stop(t+L)}
 function chime(t){[523,659,784,1047,1319].slice(0,t+1).forEach((f,i)=>tone(f,.22,'triangle',.05,0,i*.11))}
 function beat(){tone(70,.18,'sine',.25,-30);tone(2400,.03,'square',.015,0,.25)}
 
