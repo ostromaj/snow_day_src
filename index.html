@@ -644,8 +644,8 @@ function voxStop(){voxSrc.forEach(s=>{try{s.stop()}catch(e){}});voxSrc=[];voxLiv
 function voxNeeded(k,big){const a=[k+'_i',k+'_v0',k+'_v1'];if(big)a.push(k+'_v2',k+'_v3',k+'_c0',k+'_c1','codered_d0','codered_d1');for(let i=0;i<8;i++)a.push('a'+i);return a}
 function voxPlan(st,k,bar,nv,nc,drip,big){voxLive=false;if(!st||!vOn()||!VOXBUF[k+'_i'])return;voxLive=true;const t0=st.start;
   voxAt(k+'_i',t0+.05,1);
-  for(let i=0;i<nv;i++){voxAt(k+'_v'+i,t0+bar*(1+i),1);if(big&&Math.random()<.55)voxAt('a'+[0,1,2,6][Math.random()*4|0],t0+bar*(1+i)+bar*.8,.55,Math.random()<.5?-.6:.6)}
-  for(let i=0;i<nc;i++){voxAt(k+'_c'+i,t0+bar*(1+nv+i),1);voxAt('a'+[3,5,7,4][(i+(k==='cabinet'?3:0))%4],t0+bar*(1+nv+i)+bar*.82,.5,i%2?.6:-.6)}
+  for(let i=0;i<nv;i++){voxAt(k+'_v'+i,t0+bar*(1+i),1);if(big&&Math.random()<.55)voxAt('a'+[0,1,2,6][Math.random()*4|0],t0+bar*(1+i)+bar*.8,.6,Math.random()<.5?-.2:.2)}
+  for(let i=0;i<nc;i++){voxAt(k+'_c'+i,t0+bar*(1+nv+i),1);voxAt('a'+[3,5,7,4][(i+(k==='cabinet'?3:0))%4],t0+bar*(1+nv+i)+bar*.82,.6,i%2?.2:-.2)}
   if(drip>=0)voxAt('codered_d'+drip,t0+bar*(1+nv+nc)+.35,1)}
 async function playVideo(t,inch){let k=null;show('vid');ensureAudio();
   if(t>=3){const keys=Object.keys(SCENES);let order=S.vidOrder&&S.vidOrder.length?S.vidOrder:keys.slice().sort(()=>Math.random()-.5);k=order.shift();S.vidOrder=order;save()}
