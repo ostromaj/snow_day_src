@@ -582,26 +582,12 @@ function playSong({bpm,root,prog,minor},bars,chorusFrom,onBeat){ensureAudio();if
     if(step<total)setTimeout(tick,40)};
   tick();st.len=total*spb/4;st.start=start;return st}
 
-/* Dr. Frost's voice: the browser's built-in speech, rapping each line on the beat and sing-songing the chorus word by word */
-const SYN=window.speechSynthesis||null;let fVoice=null;
-const vOn=()=>S.voice!==false&&!!SYN;
-function pickVoice(){if(!SYN)return null;const vs=SYN.getVoices().filter(v=>/^en/i.test(v.lang));
-  for(const re of[/Google US English/i,/\b(Daniel|Alex|Fred|Guy|David|Mark|Aaron|Tom)\b/i,/male/i,/en.US/i])for(const v of vs)if(re.test(v.name)||re.test(v.lang))return v;return vs[0]||null}
-if(SYN){fVoice=pickVoice();SYN.onvoiceschanged=()=>{fVoice=pickVoice()}}
-function hush(){if(SYN)try{SYN.cancel()}catch(e){}}
-function primeVoice(){if(!SYN||primeVoice.done)return;primeVoice.done=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SYN.speak(u)}catch(e){}}
-function speakLine(text,secs,mode){try{speakLine2(text,secs,mode)}catch(e){}}
-function speakLine2(text,secs,mode){if(!vOn()||voxLive)return;const clean=text.replace(/\*[^*]*\*/g,'').replace(/[🎵🎶]/gu,'').replace(/\((.*?)\)/g,'$1').replace(/\b[A-Z]{2,}\b/g,w=>w.toLowerCase()).trim();if(!clean)return;if(/\*shades/.test(text))mode='cool';
-  hush();const words=clean.split(/\s+/);
-  if(mode==='chorus'){/* sing-song: one word at a time, walking up and down a little melody */
-    const mel=[1.25,1.45,1.6,1.45,1.25,1.1,1.3,1.6,1.8,1.5,1.3,1.2];
-    words.forEach((w,i)=>{const u=new SpeechSynthesisUtterance(w);if(fVoice)u.voice=fVoice;u.pitch=Math.min(2,mel[i%mel.length]);u.rate=1.4;u.volume=1;SYN.speak(u)});return}
-  const u=new SpeechSynthesisUtterance(clean);if(fVoice)u.voice=fVoice;
-  u.rate=Math.max(.95,Math.min(1.75,words.length/(secs*2.5)));u.pitch=mode==='intro'?1.05:mode==='cool'?.55:.85;if(mode==='cool')u.rate=1;u.volume=1;SYN.speak(u)}
+/* Dr. Frost only speaks through his recorded clips (vox folder) - no browser robot voice */
+const vOn=()=>S.voice!==false;function hush(){}function primeVoice(){}
 function micLabel(){$('#vMic').textContent=vOn()?'🎤 Voice on':'🔇 Voice off'}
 $('#vMic').onclick=()=>{S.voice=!vOn();save();micLabel();if(!vOn()){hush();voxSrc.forEach(s=>{try{s.stop()}catch(e){}})}};
 /* karaoke captions: each word pops in on time */
-function sing(text,ms,cls){speakLine(text,ms/1000,cls);const cap=$('#vcap');cap.className='vcap '+(cls||'');cap.innerHTML='';const words=text.split(' ');
+function sing(text,ms,cls){const cap=$('#vcap');cap.className='vcap '+(cls||'');cap.innerHTML='';const words=text.split(' ');
   words.forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;cap.appendChild(sp);vT.push(setTimeout(()=>sp.classList.add('on'),i*ms/words.length))})}
 let vT=[];
 function pulse(s,on){const a=s.querySelector('#alarm');if(a)a.innerHTML=on?'<animate attributeName="opacity" values="0;.25;0" dur="1.2s" repeatCount="indefinite"/>':''}
