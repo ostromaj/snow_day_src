@@ -12,4 +12,4 @@ Source for **Snow Day**, a 1-minute storm game for Mr. O's students. The public,
 To publish: build the public copy (minified script, debug hooks removed) into `snow_day/index.html`.
 
 ## Dr. Frost's vocals
-`vox/` holds pre-made vocal clips. `voxgen/` makes them with the Kokoro TTS model (kokoro-onnx; model files from huggingface `fastrtc/kokoro-onnx`): rap lines are time-squeezed to fit each bar, choruses are autotuned to the song's chords (praat-parselmouth), ad-libs come from `adlib.py`. If you change lyrics in `songs.json`, change the matching captions in `index.html` and rerun `python3 gen.py am_michael`.
+`vox/` holds pre-made vocal clips. `voxgen/` makes them with the Kokoro TTS model (kokoro-onnx; model files from huggingface `fastrtc/kokoro-onnx`): rap lines are time-squeezed to fit each bar, choruses are autotuned to the song's chords (praat-parselmouth). If you change lyrics in `songs.json`, change the matching captions in `index.html` and rerun `python3 gen.py am_michael`.

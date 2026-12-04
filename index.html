@@ -632,20 +632,20 @@ function playVideoNow(t,inch,k){micLabel();vT.forEach(clearTimeout);vT=[];stopSo
       requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.opacity=1;ch.style.opacity=1;sh.style.transform='translateY(0)';ch.style.transform='translateY(0)'}));f.querySelector('#fhead').setAttribute('transform','rotate(-7 0 -60)');
       sing(t===4?'*shades drop* Deal with it. See you NEXT WEEK.':'*shades drop* Deal with it. Snow day.',bar*.7,'chorus')},dAt))}
   vT.push(setTimeout(()=>{stopSong();show('res')},bar*bars+1400))}
-/* ---- Dr. Frost's recorded vocals (made ahead of time, in the vox folder): rap lines on each bar, autotuned chorus, hype-man ad-libs ---- */
+/* ---- Dr. Frost's recorded vocals (made ahead of time, in the vox folder): rap lines on each bar, autotuned chorus, no ad-libs ---- */
 const VOXN=[];['codered','forecast','cabinet','remix'].forEach(k=>{VOXN.push(k+'_i');for(let i=0;i<4;i++)VOXN.push(k+'_v'+i);VOXN.push(k+'_c0',k+'_c1')});VOXN.push('codered_d0','codered_d1');
-[0,1,2].forEach(t=>VOXN.push('s'+t+'_i','s'+t+'_v0','s'+t+'_v1'));for(let i=0;i<8;i++)VOXN.push('a'+i);
+[0,1,2].forEach(t=>VOXN.push('s'+t+'_i','s'+t+'_v0','s'+t+'_v1'));
 const VOXRAW={},VOXBUF={};let voxSrc=[],voxLive=false;
 function voxLoad(){if(voxLoad.p)return voxLoad.p;voxLoad.p=Promise.all(VOXN.map(n=>fetch('vox/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)VOXRAW[n]=b}).catch(()=>{})));return voxLoad.p}
 function voxDecode(names){if(!ac)return Promise.resolve();return Promise.all(names.map(n=>VOXBUF[n]||!VOXRAW[n]?null:new Promise(res=>{try{ac.decodeAudioData(VOXRAW[n].slice(0),b=>{VOXBUF[n]=b;res()},()=>res())}catch(e){res()}})))}
 function voxAt(n,when,gain=1,pan=0){const b=VOXBUF[n];if(!b||!ac)return false;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=gain;let node=s.connect(g);
   if(ac.createStereoPanner&&pan){const p=ac.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(ac.destination);s.start(when);voxSrc.push(s);return true}
 function voxStop(){voxSrc.forEach(s=>{try{s.stop()}catch(e){}});voxSrc=[];voxLive=false}
-function voxNeeded(k,big){const a=[k+'_i',k+'_v0',k+'_v1'];if(big)a.push(k+'_v2',k+'_v3',k+'_c0',k+'_c1','codered_d0','codered_d1');for(let i=0;i<8;i++)a.push('a'+i);return a}
+function voxNeeded(k,big){const a=[k+'_i',k+'_v0',k+'_v1'];if(big)a.push(k+'_v2',k+'_v3',k+'_c0',k+'_c1','codered_d0','codered_d1');return a}
 function voxPlan(st,k,bar,nv,nc,drip,big){voxLive=false;if(!st||!vOn()||!VOXBUF[k+'_i'])return;voxLive=true;const t0=st.start;
   voxAt(k+'_i',t0+.05,1);
-  for(let i=0;i<nv;i++){voxAt(k+'_v'+i,t0+bar*(1+i),1);if(big&&Math.random()<.55)voxAt('a'+[0,1,2,6][Math.random()*4|0],t0+bar*(1+i)+bar*.8,.6,Math.random()<.5?-.2:.2)}
-  for(let i=0;i<nc;i++){voxAt(k+'_c'+i,t0+bar*(1+nv+i),1);voxAt('a'+[3,5,7,4][(i+(k==='cabinet'?3:0))%4],t0+bar*(1+nv+i)+bar*.82,.6,i%2?.2:-.2)}
+  for(let i=0;i<nv;i++){voxAt(k+'_v'+i,t0+bar*(1+i),1);}
+  for(let i=0;i<nc;i++){voxAt(k+'_c'+i,t0+bar*(1+nv+i),1)}
   if(drip>=0)voxAt('codered_d'+drip,t0+bar*(1+nv+nc)+.35,1)}
 async function playVideo(t,inch){let k=null;show('vid');ensureAudio();
   if(t>=3){const keys=Object.keys(SCENES);let order=S.vidOrder&&S.vidOrder.length?S.vidOrder:keys.slice().sort(()=>Math.random()-.5);k=order.shift();S.vidOrder=order;save()}
